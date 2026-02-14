@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Modern</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e1e2f, #2b5876);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.kalkulator {
+  width: 330px;
+  background: #12121a;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.6);
+  color: white;
+}
+
+.layar {
+  background: #1f1f2e;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 28px;
+  text-align: right;
+  margin-bottom: 15px;
+  overflow-x: auto;
+}
+
+.tombol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+button {
+  padding: 18px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  background: #2c2c3e;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #3f3f5a;
+}
+
+.operator {
+  background: #ff7b00;
+}
+
+.operator:hover {
+  background: #ff9500;
+}
+
+.voice {
+  background: #00b894;
+}
+
+.riwayat {
+  margin-top: 15px;
+  max-height: 120px;
+  overflow-y: auto;
+  background: #1a1a25;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 14px;
+}
+
+.riwayat h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="kalkulator">
+  <div class="layar" id="layar">0</div>
+
+  <div class="tombol">
+    <button onclick="hapus()">C</button>
+    <button onclick="tambahInput('(')">(</button>
+    <button onclick="tambahInput(')')">)</button>
+    <button class="operator" onclick="tambahInput('/')">÷</button>
+
+    <button onclick="tambahInput('7')">7</button>
+    <button onclick="tambahInput('8')">8</button>
+    <button onclick="tambahInput('9')">9</button>
+    <button class="operator" onclick="tambahInput('*')">×</button>
+
+    <button onclick="tambahInput('4')">4</button>
+    <button onclick="tambahInput('5')">5</button>
+    <button onclick="tambahInput('6')">6</button>
+    <button class="operator" onclick="tambahInput('-')">−</button>
+
+    <button onclick="tambahInput('1')">1</button>
+    <button onclick="tambahInput('2')">2</button>
+    <button onclick="tambahInput('3')">3</button>
+    <button class="operator" onclick="tambahInput('+')">+</button>
+
+    <button onclick="tambahInput('0')">0</button>
+    <button onclick="tambahInput('.')">.</button>
+    <button class="voice" onclick="voiceInput()">🎤</button>
+    <button class="operator" onclick="hitung()">=</button>
+  </div>
+
+  <div class="riwayat">
+    <h3>Riwayat</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<script>
+let layar = document.getElementById("layar");
+let historyList = document.getElementById("historyList");
+
+function tambahInput(nilai) {
+  if (layar.textContent === "0") layar.textContent = "";
+  layar.textContent += nilai;
+}
+
+function hapus() {
+  layar.textContent = "0";
+}
+
+function hitung() {
+  try {
+    let ekspresi = layar.textContent;
+    let hasil = eval(ekspresi);
+    simpanRiwayat(ekspresi + " = " + hasil);
+    layar.textContent = hasil;
+  } catch {
+    layar.textContent = "Error";
+  }
+}
+
+function simpanRiwayat(teks) {
+  let riwayat = JSON.parse(localStorage.getItem("riwayat")) || [];
+  riwayat.unshift(teks);
+  riwayat = riwayat.slice(0, 10);
+  localStorage.setItem("riwayat", JSON.stringify(riwayat));
+  tampilkanRiwayat();
+}
+
+function tampilkanRiwayat() {
+  let riwayat = JSON.parse(localStorage.getItem("riwayat")) || [];
+  historyList.innerHTML = riwayat.map(r => `<div>${r}</div>`).join("");
+}
+
+tampilkanRiwayat();
+
+/* ===== Voice Recognition ===== */
+function voiceInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Browser tidak mendukung voice input");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "id-ID";
+  recognition.start();
+
+  recognition.onresult = function (event) {
+    let teks = event.results[0][0].transcript.toLowerCase();
+    layar.textContent = konversiSuara(teks);
+  };
+}
+
+function konversiSuara(teks) {
+  const map = {
+    "tambah": "+",
+    "plus": "+",
+    "kurang": "-",
+    "kali": "*",
+    "bagi": "/"
+  };
+
+  Object.keys(map).forEach(k => {
+    teks = teks.replaceAll(k, map[k]);
+  });
+
+  teks = teks.replace(/[^0-9+\-*/.]/g, "");
+  return teks;
+}
+</script>
+
+</body>
+</html>
